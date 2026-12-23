@@ -160,6 +160,12 @@ class SortableAdminMixin(SortableAdminBase):
             fields.remove(self.default_order_field)
         return fields
 
+    def get_exclude(self, request, obj=None):
+        exclude = list(super().get_exclude(request, obj) or ())
+        if self.default_order_field not in exclude:
+            exclude.append(self.default_order_field)
+        return exclude
+
     def _get_update_url_name(self):
         return f'{self.model._meta.app_label}_{self.model._meta.model_name}_sortable_update'
 

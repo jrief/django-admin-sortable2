@@ -58,3 +58,26 @@ def test_add_chapter():
     assert python_in_a_nutshell.chapter_set.count() == 2
     assert python_in_a_nutshell.chapter_set.first().my_order == 1
     assert python_in_a_nutshell.chapter_set.last().my_order == 2
+
+
+@pytest.mark.django_db
+def test_order_field_excluded_when_mixin_overrides_get_fieldsets():
+    from django.contrib import admin
+    from django.contrib.auth import get_user_model
+    from django.test import RequestFactory
+
+    from adminsortable2.admin import SortableAdminMixin
+
+    class CustomFieldsetsMixin:
+        def get_fieldsets(self, request, obj=None):
+            return [(None, {'fields': ('title', 'my_order')})]
+
+    class BookWithFieldsetsMixinAdmin(SortableAdminMixin, CustomFieldsetsMixin, admin.ModelAdmin):
+        pass
+
+    request = RequestFactory().get('/')
+    request.user = get_user_model()(is_superuser=True, is_staff=True)
+    model_admin = BookWithFieldsetsMixinAdmin(Book1, admin.site)
+    form_class = model_admin.get_form(request)
+    assert 'my_order' not in form_class.base_fields
+    assert 'title' in form_class.base_fields
