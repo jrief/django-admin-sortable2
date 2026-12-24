@@ -226,7 +226,8 @@ class InlineSortable {
 		} else {
 			// stacked inline
 			this.itemSelectors = '.inline-related.has_original'
-			this.sortable = Sortable.create(inlineFieldSet, {
+			const container = (inlineFieldSet.querySelector(':scope > details') as HTMLElement) || inlineFieldSet;
+			this.sortable = Sortable.create(container, {
 				animation: 150,
 				handle: 'h3',
 				draggable: '.inline-related.has_original',
